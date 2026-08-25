@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+
+IMAGE_NAME=${1:-settlement-reconciliation}
+DOCKER_PLATFORM=${2:-linux/amd64}
+docker build --platform "$DOCKER_PLATFORM" -f benzhi.Dockerfile -t "$IMAGE_NAME" .
+

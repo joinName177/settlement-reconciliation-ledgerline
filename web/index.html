@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledgerline | 供应链结算控制台</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">L</span>
+        <div>
+          <strong>Ledgerline</strong>
+          <small>Settlement Control</small>
+        </div>
+      </div>
+      <nav class="nav">
+        <a class="nav-item active" href="#overview"><span class="nav-icon">◈</span>总览</a>
+        <a class="nav-item" href="#batches"><span class="nav-icon">▤</span>结算批次</a>
+        <a class="nav-item" href="#invoices"><span class="nav-icon">▥</span>供应商发票</a>
+        <a class="nav-item" href="#reconciliation"><span class="nav-icon">⌁</span>对账队列</a>
+        <a class="nav-item" href="#ledger"><span class="nav-icon">◎</span>总账概览</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="environment"><span class="status-dot"></span>本地演示环境</div>
+        <div class="user-chip"><span class="avatar">JC</span><span>结算运营组</span><span class="more">•••</span></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">财务运营 / 供应链网络</div>
+          <h1>结算控制台</h1>
+        </div>
+        <div class="top-actions">
+          <button class="icon-button" title="刷新数据" id="refresh-button">↻</button>
+          <button class="primary-button" id="new-batch-button"><span>＋</span>创建结算批次</button>
+        </div>
+      </header>
+      <section id="overview" class="content">
+        <div class="notice">
+          <div class="notice-icon">!</div>
+          <div><strong>月末结算窗口已开启</strong><span>本期截止日为 2026-08-31，当前有 <b id="notice-count">0</b> 个批次等待处理。</span></div>
+          <button class="dismiss" title="关闭提示">×</button>
+        </div>
+        <div class="metric-grid">
+          <article class="metric-card accent-green"><div class="metric-label">已核销金额 <span>本月</span></div><div class="metric-value" id="matched-amount">--</div><div class="metric-trend positive">↑ 12.8% <span>较上月</span></div></article>
+          <article class="metric-card accent-blue"><div class="metric-label">待处理批次 <span>当前</span></div><div class="metric-value" id="open-batches">--</div><div class="metric-trend neutral">需要运营确认</div></article>
+          <article class="metric-card accent-orange"><div class="metric-label">差异待复核 <span>当前</span></div><div class="metric-value" id="review-items">--</div><div class="metric-trend warning">请在 SLA 内处理</div></article>
+          <article class="metric-card accent-purple"><div class="metric-label">待付发票金额 <span>当前</span></div><div class="metric-value" id="outstanding-amount">--</div><div class="metric-trend neutral">含已匹配发票</div></article>
+        </div>
+        <div class="section-heading"><div><h2>结算健康度</h2><p>按供应商查看当前应付暴露与对账状态</p></div><button class="text-button" id="export-button">导出摘要 ↗</button></div>
+        <div class="dashboard-grid">
+          <section class="panel chart-panel">
+            <div class="panel-header"><div><h3>应付暴露趋势</h3><span class="muted">最近 6 个结算周期</span></div><select id="chart-range"><option>金额（美元）</option><option>批次数量</option></select></div>
+            <div class="chart">
+              <div class="y-axis"><span>$600k</span><span>$400k</span><span>$200k</span><span>$0</span></div>
+              <div class="chart-area"><div class="grid-lines"><i></i><i></i><i></i><i></i></div><svg viewBox="0 0 700 230" preserveAspectRatio="none" aria-label="应付暴露趋势图"><path class="area" d="M0 190 C75 170 92 174 140 145 S220 162 270 115 S350 138 400 90 S480 112 530 72 S620 90 700 30 L700 230 L0 230Z"></path><path class="line" d="M0 190 C75 170 92 174 140 145 S220 162 270 115 S350 138 400 90 S480 112 530 72 S620 90 700 30"></path><circle cx="700" cy="30" r="5"></circle></svg><div class="x-axis"><span>3月</span><span>4月</span><span>5月</span><span>6月</span><span>7月</span><span>8月</span></div></div>
+            </div>
+          </section>
+          <section class="panel exposure-panel">
+            <div class="panel-header"><div><h3>供应商暴露</h3><span class="muted">按待付金额排序</span></div><button class="icon-button small" title="查看全部">→</button></div>
+            <div class="exposure-list" id="exposure-list"><div class="loading-row">加载中...</div></div>
+          </section>
+        </div>
+        <div id="batches" class="section-heading"><div><h2>结算批次</h2><p>最近更新的批次与处理状态</p></div><button class="filter-button" id="status-filter">全部状态⌄</button></div>
+        <section class="panel table-panel">
+          <div class="table-wrap"><table><thead><tr><th>批次编号</th><th>供应商</th><th>结算周期</th><th>批次金额</th><th>行数</th><th>状态</th><th></th></tr></thead><tbody id="batch-table"><tr><td colspan="7" class="loading-cell">正在读取结算批次...</td></tr></tbody></table></div>
+        </section>
+        <div id="invoices" class="section-heading compact-heading"><div><h2>发票与对账</h2><p>用于快速定位付款前的异常</p></div><div class="segmented"><button class="selected">全部</button><button>待匹配</button><button>已匹配</button></div></div>
+        <section class="panel table-panel">
+          <div class="table-wrap"><table><thead><tr><th>发票号</th><th>供应商</th><th>总额</th><th>未付金额</th><th>到期日</th><th>状态</th><th></th></tr></thead><tbody id="invoice-table"><tr><td colspan="7" class="loading-cell">正在读取发票...</td></tr></tbody></table></div>
+        </section>
+      </section>
+    </main>
+  </div>
+  <dialog id="batch-dialog">
+    <form method="dialog" id="batch-form">
+      <div class="dialog-header"><div><span class="eyebrow">新建记录</span><h2>创建结算批次</h2></div><button class="icon-button" value="cancel" title="关闭">×</button></div>
+      <label>供应商<select id="partner-select" required></select></label>
+      <div class="form-row"><label>开始日期<input id="period-start" type="date" required></label><label>结束日期<input id="period-end" type="date" required></label></div>
+      <label>批次金额（分）<input id="batch-amount" type="number" min="1" value="100000" required></label>
+      <div class="dialog-actions"><button class="secondary-button" value="cancel">取消</button><button class="primary-button" value="default">创建批次</button></div>
+    </form>
+  </dialog>
+  <script src="/app.js"></script>
+</body>
+</html>
+

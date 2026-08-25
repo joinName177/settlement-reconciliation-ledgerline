@@ -37,6 +37,8 @@ func (s *ReconciliationService) Reconcile(ctx context.Context, batchID, invoiceI
 	}
 	expected := batch.NetAmount
 	actual := invoice.Outstanding()
+	previousStatus := invoice.Status
+	previousBatchID := invoice.BatchID
 	item := domain.ReconciliationItem{
 		ID:         id.New("recon"),
 		BatchID:    batch.ID,
@@ -81,6 +83,10 @@ func (s *ReconciliationService) Reconcile(ctx context.Context, batchID, invoiceI
 		CreatedAt:   s.clock.Now(),
 	}
 	if err := s.repo.AddLedgerEntry(ctx, entry); err != nil {
+		invoice.Status = previousStatus
+		invoice.BatchID = previousBatchID
+		invoice.UpdatedAt = s.clock.Now()
+		_ = s.repo.SaveInvoice(ctx, invoice)
 		return domain.ReconciliationSummary{}, fmt.Errorf("post reconciliation ledger: %w", err)
 	}
 	item.Status = domain.ReconciliationMatched
